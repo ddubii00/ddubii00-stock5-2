@@ -375,7 +375,7 @@ async function fetchChartSeries(key, interval = '1d') {
   return rows;
 }
 
-const server = http.createServer(async (req, res) => {
+const handler = async (req, res) => {
   const u = new URL(req.url, `http://${req.headers.host}`);
 
   if (u.pathname === '/api/quote') {
@@ -483,10 +483,14 @@ const server = http.createServer(async (req, res) => {
   const ext = path.extname(file).toLowerCase();
   const type = ext === '.html' ? 'text/html; charset=utf-8' : 'text/plain; charset=utf-8';
   send(res, 200, fs.readFileSync(file), type);
-});
+};
+
+const server = http.createServer(handler);
 
 if (require.main === module) {
   server.listen(PORT, () => {
     console.log(`Server running at http://127.0.0.1:${PORT}`);
   });
 }
+
+module.exports = handler;
