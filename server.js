@@ -475,9 +475,14 @@ const handler = async (req, res) => {
     }
   }
 
-  const target = u.pathname === '/' ? '/index.html' : u.pathname;
-  const file = path.join(ROOT, target);
-  if (!file.startsWith(ROOT)) return send(res, 403, 'Forbidden');
+  if (u.pathname === '/') {
+    const htmlFile = path.join(__dirname, 'index.html');
+    if (!fs.existsSync(htmlFile)) return send(res, 404, 'Not found');
+    return send(res, 200, fs.readFileSync(htmlFile), 'text/html; charset=utf-8');
+  }
+
+  const file = path.join(__dirname, u.pathname);
+  if (!file.startsWith(__dirname)) return send(res, 403, 'Forbidden');
   if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, 'Not found');
 
   const ext = path.extname(file).toLowerCase();
